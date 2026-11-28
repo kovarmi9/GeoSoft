@@ -25,6 +25,7 @@ package GeoComponentsR;
 {$IMAGEBASE $400000}
 {$DEFINE DEBUG}
 {$ENDIF IMPLICITBUILDING}
+{$DESCRIPTION 'GeoSoft komponenty'}
 {$IMPLICITBUILD ON}
 
 requires

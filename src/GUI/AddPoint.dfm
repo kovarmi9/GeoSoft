@@ -2,7 +2,7 @@ object AddPointForm: TAddPointForm
   Left = 0
   Top = 0
   Caption = 'P'#345'idat bod'
-  ClientHeight = 116
+  ClientHeight = 124
   ClientWidth = 534
   Color = clBtnFace
   Font.Charset = DEFAULT_CHARSET
@@ -16,10 +16,15 @@ object AddPointForm: TAddPointForm
   OnShow = FormShow
   TextHeight = 15
   object lblWarning: TLabel
+    AlignWithMargins = True
     Left = 8
     Top = 8
-    Width = 3
+    Width = 518
     Height = 15
+    Margins.Left = 8
+    Margins.Top = 8
+    Margins.Right = 8
+    Align = alTop
     Font.Charset = DEFAULT_CHARSET
     Font.Color = clWindowText
     Font.Height = -12
@@ -29,9 +34,9 @@ object AddPointForm: TAddPointForm
   end
   object StringGrid: TGeoPointsGrid
     Left = 0
-    Top = 0
+    Top = 26
     Width = 534
-    Height = 116
+    Height = 57
     Align = alClient
     ColCount = 6
     FixedCols = 0
@@ -69,7 +74,6 @@ object AddPointForm: TAddPointForm
       item
         MaxLength = 32
       end>
-    ExplicitWidth = 391
     ColWidths = (
       120
       80
@@ -78,22 +82,33 @@ object AddPointForm: TAddPointForm
       80
       80)
   end
-  object btnOK: TButton
-    Left = 370
-    Top = 75
-    Width = 75
-    Height = 25
-    Caption = 'OK'
-    ModalResult = 1
+  object PanelButtons: TPanel
+    Left = 0
+    Top = 83
+    Width = 534
+    Height = 41
+    Align = alBottom
+    BevelOuter = bvNone
     TabOrder = 1
-  end
-  object btnCancel: TButton
-    Left = 451
-    Top = 75
-    Width = 75
-    Height = 25
-    Caption = 'Zru'#353'it'
-    ModalResult = 2
-    TabOrder = 2
+    object btnOK: TButton
+      Left = 370
+      Top = 8
+      Width = 75
+      Height = 25
+      Anchors = [akTop, akRight]
+      Caption = 'OK'
+      ModalResult = 1
+      TabOrder = 0
+    end
+    object btnCancel: TButton
+      Left = 451
+      Top = 8
+      Width = 75
+      Height = 25
+      Anchors = [akTop, akRight]
+      Caption = 'Zru'#353'it'
+      ModalResult = 2
+      TabOrder = 1
+    end
   end
 end

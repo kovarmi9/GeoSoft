@@ -7,6 +7,7 @@ uses
   System.SysUtils, System.Classes,
   System.UITypes,
   Vcl.Controls, Vcl.Forms, Vcl.Graphics, Vcl.Grids, Vcl.StdCtrls,
+  Vcl.ExtCtrls,
   Point,
   PointDictionary, PointPrefixState, CoordOrderState, Validation,
   PointNumber,
@@ -15,6 +16,7 @@ uses
 type
   TAddPointForm = class(TForm)
     StringGrid: TGeoPointsGrid;
+    PanelButtons: TPanel;
     btnOK: TButton;
     btnCancel: TButton;
     lblWarning: TLabel;

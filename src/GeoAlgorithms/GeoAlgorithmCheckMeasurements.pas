@@ -142,7 +142,7 @@ begin
         Inc(FInfo.Failed);
     end;
 
-    Head := Format('Oměrná %d (body %s - %s): ', [i + 1,
+    Head := Format('Oměrná %d (body %s - %s): ', [AFrame.LineOf(i),
       TPointNumber.ToDisplay(AFrame.Rows[i].CB),
       TPointNumber.ToDisplay(AFrame.Rows[i].CBm)]);
 

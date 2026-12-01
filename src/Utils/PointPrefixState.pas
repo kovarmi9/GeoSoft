@@ -78,6 +78,9 @@ var
   ZPMZ: string;
 begin
   Own := DigitsOnly(RawOwn);
+  // No digits, no point number
+  if Own = '' then
+    Exit('');
   KU := NormalizeNumericPrefix(Ku6, 6);
   ZPMZ := NormalizeNumericPrefix(Zpmz5, 5);
 

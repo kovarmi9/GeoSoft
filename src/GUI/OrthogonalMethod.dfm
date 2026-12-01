@@ -25,7 +25,6 @@ inherited OrthogonalMethodForm: TOrthogonalMethodForm
     Height = 81
     Align = alTop
     ColCount = 9
-    FixedColor = clRed
     RowCount = 3
     Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goDrawFocusSelected, goColSizing, goEditing, goTabs, goFixedRowDefAlign]
     ParentColor = True
@@ -70,7 +69,6 @@ inherited OrthogonalMethodForm: TOrthogonalMethodForm
     Align = alClient
     Enabled = False
     ColCount = 9
-    FixedColor = clRed
     RowCount = 2
     Options = [goFixedVertLine, goFixedHorzLine, goVertLine, goHorzLine, goRangeSelect, goDrawFocusSelected, goColSizing, goEditing, goTabs, goFixedRowDefAlign]
     ParentColor = True

@@ -54,12 +54,12 @@ begin
   DeltaXAB := PointB.X - PointA.X;
   DeltaYAB := PointB.Y - PointA.Y;
   sAB := Sqrt(Sqr(DeltaXAB) + Sqr(DeltaYAB));
-  FLineLength := sAB;
-  if IsNan(FLineLength) or (FLineLength < MIN_LINE) then
+  if IsNan(sAB) or (sAB < MIN_LINE) then
   begin
     AddError('Body přímky splývají nebo nemají souřadnice.');
     Exit;
   end;
+  FLineLength := sAB;
 
   // The worse point decides the code and the limit
   FQuality := TAccuracy.LowerQuality(PointA.KK, PointB.KK);

@@ -75,6 +75,7 @@ object SqlForm: TSqlForm
         FieldType = ftWideString
         FieldLength = 32
       end>
+    ReadOnly = True
     Left = 400
     Top = 280
   end

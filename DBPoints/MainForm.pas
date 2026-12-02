@@ -19,10 +19,13 @@ type
     MenuGraphics: TMenuItem;       // Zobrazit → Grafika
     MenuSql: TMenuItem;            // Zobrazit → SQL dotaz
     OpenDialog: TOpenDialog;       // výběr souboru .db
+    procedure FormCreate(Sender: TObject);
     procedure MenuOpenClick(Sender: TObject);
     procedure MenuTableClick(Sender: TObject);
     procedure MenuGraphicsClick(Sender: TObject);
     procedure MenuSqlClick(Sender: TObject);
+  private
+    procedure PointsChanged(Sender: TObject);
   public
     procedure OpenFile(const FileName: string);   // otevře soubor ve všech oknech
   end;
@@ -33,6 +36,20 @@ var
 implementation
 
 {$R *.dfm}
+
+// Při vzniku okna: změny bodů z datového modulu rozesílá hlavní okno
+procedure TDBPointsForm.FormCreate(Sender: TObject);
+begin
+  PointsDM.OnPointsChanged := PointsChanged;
+end;
+
+// Body se změnily: každé okno se obnoví po svém
+procedure TDBPointsForm.PointsChanged(Sender: TObject);
+begin
+  TableForm.PointsChanged;           // překreslit (data už obnovil datový modul)
+  GraphicsForm.PointsChanged;        // překreslit z databáze
+  SqlForm.PointsChanged;             // SELECT znovu
+end;
 
 // Soubor → Otevřít…
 procedure TDBPointsForm.MenuOpenClick(Sender: TObject);

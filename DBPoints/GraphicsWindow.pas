@@ -13,8 +13,6 @@ uses
 type
   TGraphicsForm = class(TForm)
     PaintBox: TPaintBox;      // plocha na kreslení
-    procedure FormCreate(Sender: TObject);
-    procedure FormDestroy(Sender: TObject);
     procedure PaintBoxPaint(Sender: TObject);
     procedure FormMouseWheel(Sender: TObject; Shift: TShiftState; WheelDelta: Integer;
       MousePos: TPoint; var Handled: Boolean);
@@ -30,9 +28,9 @@ type
     FDragFrom: TPoint;        // kde je myš při tažení (pixely)
     FDragging: Boolean;       // právě se táhne levým tlačítkem
     procedure FitAll;         // spočítá pohled na všechny body
-    procedure PointsChanged(Sender: TObject);   // body se změnily: překreslit
   public
     procedure ShowAll;        // po otevření souboru: ukázat všechny body
+    procedure PointsChanged;  // body se změnily: překreslit
   end;
 
 var
@@ -47,19 +45,8 @@ const
   MIN_SIZE = 1.0;       // nejmenší rozsah v metrech (soubor s jedním bodem)
   ZOOM_STEP = 1.25;     // zoom na jeden krok kolečka
 
-// Při vzniku okna: překreslit po každé změně bodů (úprava v seznamu, SQL…)
-procedure TGraphicsForm.FormCreate(Sender: TObject);
-begin
-  PointsDM.OnPointsChanged := PointsChanged;
-end;
-
-// Při zániku okna: odhlásit se (datový modul zaniká až po oknech)
-procedure TGraphicsForm.FormDestroy(Sender: TObject);
-begin
-  PointsDM.OnPointsChanged := nil;
-end;
-
-procedure TGraphicsForm.PointsChanged(Sender: TObject);
+// Body se změnily (úprava v seznamu, SQL…): volá hlavní okno
+procedure TGraphicsForm.PointsChanged;
 begin
   PaintBox.Invalidate;              // nakreslí výřez znovu z databáze
 end;

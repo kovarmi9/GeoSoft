@@ -21,6 +21,8 @@ type
     Query: TLiteQuery;          // dotaz nad spojením PointsDM.Connection
     procedure FormCreate(Sender: TObject);
     procedure ButtonRunClick(Sender: TObject);
+  public
+    procedure PointsChanged;    // body se změnily: SELECT znovu
   end;
 
 var
@@ -34,6 +36,15 @@ implementation
 procedure TSqlForm.FormCreate(Sender: TObject);
 begin
   Query.DataTypeMap.AddDBTypeRule(liteInteger, ftLargeint);
+end;
+
+// Body se změnily jinde: otevřený výsledek SELECTu přečíst znovu (volá hlavní okno)
+procedure TSqlForm.PointsChanged;
+begin
+  if not Query.Active then
+    Exit;                           // není otevřený výsledek SELECTu
+  Query.Refresh;                    // stejný SELECT znovu, kurzor zůstane
+  LabelResult.Caption := 'Výsledek obnoven po změně bodů.';
 end;
 
 // Spustit

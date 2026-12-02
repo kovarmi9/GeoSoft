@@ -12,8 +12,6 @@ object GraphicsForm: TGraphicsForm
   Font.Name = 'Segoe UI'
   Font.Style = []
   TextHeight = 15
-  OnCreate = FormCreate
-  OnDestroy = FormDestroy
   OnMouseWheel = FormMouseWheel
   object PaintBox: TPaintBox
     Left = 0

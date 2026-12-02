@@ -21,7 +21,8 @@ type
     BoundsQuery: TLiteQuery;       // grafika: rozsah souřadnic pro ShowAll
     procedure PointsTableAfterChange(DataSet: TDataSet);   // AfterPost a AfterDelete
   private
-    FOnPointsChanged: TNotifyEvent;   // kdo chce vědět o změně bodů (grafika)
+    FOnPointsChanged: TNotifyEvent;   // kdo chce vědět o změně bodů (hlavní okno)
+    FWidthX, FWidthY: Double;         // rozsah X a Y všech bodů (z GetBounds)
     function GoNear(Number: Int64): Boolean;
     procedure Changed;
   public
@@ -115,25 +116,35 @@ begin
     begin
       XMin := BoundsQuery.Fields[0].AsFloat;  XMax := BoundsQuery.Fields[1].AsFloat;
       YMin := BoundsQuery.Fields[2].AsFloat;  YMax := BoundsQuery.Fields[3].AsFloat;
+      FWidthX := XMax - XMin;        // pro volbu indexu v OpenArea
+      FWidthY := YMax - YMin;
     end;
   finally
     BoundsQuery.Close;
   end;
 end;
 
-// Otevře DrawTable jen s body v obdélníku. Číslo do SQL vždy s tečkou
-// (české Windows by daly čárku). Zavírá ten, kdo kreslí.
+// Otevře DrawTable jen s body v obdélníku. Index se použije pro užší
+// stranu okna (vůči rozsahu bodů), druhou osu "+" jen dofiltruje;
+// SQLite to sám neumí, nemá statistiky rozsahů. Číslo do SQL vždy
+// s tečkou (české Windows by daly čárku). Zavírá ten, kdo kreslí.
 procedure TPointsDM.OpenArea(XMin, XMax, YMin, YMax: Double);
 var
   FS: TFormatSettings;               // formát čísel pro SQL
+  PartX, PartY: string;              // podmínky pro osy
 begin
   FS := TFormatSettings.Invariant;
-  DrawTable.FilterSQL := Format('Y BETWEEN %s AND %s AND X BETWEEN %s AND %s',
-    [FloatToStr(YMin, FS), FloatToStr(YMax, FS), FloatToStr(XMin, FS), FloatToStr(XMax, FS)]);
+  PartX := Format('X BETWEEN %s AND %s', [FloatToStr(XMin, FS), FloatToStr(XMax, FS)]);
+  PartY := Format('Y BETWEEN %s AND %s', [FloatToStr(YMin, FS), FloatToStr(YMax, FS)]);
+  if (XMax - XMin) * FWidthY < (YMax - YMin) * FWidthX then
+    PartY := '+' + PartY             // okno užší v X: index podle X
+  else
+    PartX := '+' + PartX;            // okno užší v Y: index podle Y
+  DrawTable.FilterSQL := PartY + ' AND ' + PartX;
   DrawTable.Open;                    // dotaz na body ve výřezu
 end;
 
-// Oznámit oknům, že se body změnily
+// Oznámit, že se body změnily (hlavní okno to rozešle oknům)
 procedure TPointsDM.Changed;
 begin
   if Assigned(FOnPointsChanged) then

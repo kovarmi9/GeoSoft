@@ -12,6 +12,7 @@ object DBPointsForm: TDBPointsForm
   Font.Style = []
   Menu = MainMenu
   Position = poScreenCenter
+  OnCreate = FormCreate
   TextHeight = 15
   object MainMenu: TMainMenu
     Left = 304

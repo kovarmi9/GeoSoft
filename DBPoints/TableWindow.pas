@@ -18,6 +18,8 @@ type
     ButtonFind: TButton;           // Najít
     PointsGrid: TDBGrid;           // tabulka bodů na obrazovce (data nevlastní)
     procedure ButtonFindClick(Sender: TObject);
+  public
+    procedure PointsChanged;       // body se změnily: překreslit
   end;
 
 var
@@ -26,6 +28,14 @@ var
 implementation
 
 {$R *.dfm}
+
+// Body se změnily (volá hlavní okno). Data seznamu jsou PointsTable
+// a tu datový modul obnovil sám, tady se jen překreslí.
+procedure TTableForm.PointsChanged;
+begin
+  PointsGrid.EditorMode := False;    // editor buňky by ukazoval starý text
+  PointsGrid.Invalidate;
+end;
 
 // Najít: skok na bod v datovém modulu, grid ho ukáže sám
 procedure TTableForm.ButtonFindClick(Sender: TObject);

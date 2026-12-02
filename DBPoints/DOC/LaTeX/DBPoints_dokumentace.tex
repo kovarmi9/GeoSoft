@@ -8,7 +8,7 @@
 
 % ==================================================
 % 1. ÚVOD
-% Účel programu a zadání
+% Účel programu a požadavky
 % ==================================================
 
 \section{Úvod}
@@ -18,14 +18,14 @@ zůstávají v databázi a do paměti se čte jen to, co je potřeba pro zobraze
 Program slouží k ověření řešení před napojením do GeoSoftu
 (přepínač \emph{slovník / databáze}).
 
-\subsubsection*{Požadavky:}
+\subsubsection*{Požadavky}
 \begin{enumerate}
   \item přístup k databázi přes knihovnu LiteDAC
   \item tabulka v okně je jen pohled do databáze
   \item tabulkový přístup (\texttt{TLiteTable}), psané SQL jen v datovém modulu
   \item v paměti jen výřez kolem zobrazeného místa* (dnes i čísla všech bodů)
   \item pohyb v tabulce a hledání bodu
-  \item rychlá odezva i u souboru s milionem bodů* (kromě grafiky celého souboru),
+  \item rychlá odezva i u souboru s milionem bodů* (kromě grafiky celého souboru)
   \item úpravy bodů v tabulce s kontrolou dat v databázi (\texttt{CHECK})
   \item změna bodů se projeví ve všech oknech
   \item grafika kreslí jen body ve viditelném okně, přímo z databáze
@@ -41,88 +41,59 @@ Program slouží k ověření řešení před napojením do GeoSoftu
 
 \section{Struktura programu}
 
-\begin{tabular}{@{}lll@{}}
+\begin{table}[h!]
+\centering
+\begin{tabular*}{0.95\textwidth}{@{\extracolsep{\fill}}llll@{}}
 \toprule
-Jednotka & Formulář & Úloha \\
+Jednotka & Proměnná & Úloha & Závisí na \\
 \midrule
-\texttt{PointsDataModule.pas} & \texttt{PointsDM} & datový modul: spojení, tabulka bodů, logika \\
-\texttt{MainForm.pas} & \texttt{DBPointsForm} & hlavní okno: menu, otevření souboru \\
-\texttt{TableWindow.pas} & \texttt{TableForm} & seznam bodů: grid, navigátor, Najít \\
-\texttt{GraphicsWindow.pas} & \texttt{GraphicsForm} & kresba bodů: zoom, posun \\
-\texttt{SqlWindow.pas} & \texttt{SqlForm} & malá ukázka SQL dotazu \\
+\texttt{MainForm} & \texttt{DBPointsForm} & menu, otevření souboru & všech ostatních \\
+\texttt{PointsDataModule} & \texttt{PointsDM} & společná data všech oken & ničem (jen LiteDAC) \\
+\texttt{TableWindow} & \texttt{TableForm} & seznam bodů, Najít & datovém modulu \\
+\texttt{GraphicsWindow} & \texttt{GraphicsForm} & kresba bodů & datovém modulu \\
+\texttt{SqlWindow} & \texttt{SqlForm} & SQL dotaz & datovém modulu \\
 \bottomrule
-\end{tabular}
-
-\medskip
-\textbf{Datový modul} (\texttt{TDataModule}) je neviditelný formulář pro nevizuální
-komponenty. Drží jediné spojení, jedinou upravitelnou tabulku bodů a datovou
-logiku (kapitola~\ref{sec:data}) včetně všeho psaného SQL programu. Okna seznamu
-a grafiky obsahují jen ovládací prvky a kreslení; vlastní komponentu pro čtení
-(\texttt{Query}) má jen SQL okno, protože spouští SQL od uživatele. Na komponenty
-datového modulu odkazují okna přímo v Object Inspectoru (např. \texttt{DataSource}
-= \texttt{PointsDM.PointsSource}), bez kódu. Jedno spojení proto, že
-druhé spojení na stejný soubor skončí při zápisu chybou \uv{database is locked}.
-
-\medskip
-\textbf{Odkazy mezi jednotkami vedou jen jedním směrem.} Hlavní okno používá ostatní
-okna i datový modul, okna používají jen datový modul a datový modul nezná nikoho.
-Každá jednotka má proto jediné \texttt{uses}, nahoře:
+\end{tabular*}
+\end{table}
 
 \begin{center}
-\begin{tikzpicture}[node distance=10mm and 5mm]
-  \node[view] (main) {\textbf{MainForm}\\menu, otevření souboru};
-  \node[view, below=of main] (gr) {\textbf{GraphicsWindow}};
-  \node[view, left=of gr] (list) {\textbf{TableWindow}};
-  \node[view, right=of gr] (sql) {\textbf{SqlWindow}};
-  \node[data, below=of gr, minimum width=12cm] (dm) {\textbf{PointsDataModule}};
-  \draw[arr] (main) -- (list);
-  \draw[arr] (main) -- (gr);
-  \draw[arr] (main) -- (sql);
-  \draw[arr] (list) -- (list |- dm.north);
-  \draw[arr] (gr) -- (dm);
-  \draw[arr] (sql) -- (sql |- dm.north);
-  \draw[arr] (main.east) -| ([xshift=4mm]sql.east) |- ([yshift=2mm]dm.east);
+\begin{tikzpicture}[lbl/.style={font=\footnotesize, fill=white, inner sep=2pt}]
+  % hlavní okno nahoře, okna uprostřed, datový modul dole
+  \node[view, minimum width=5cm] (main) at (0,0)
+    {\textbf{MainForm}\\menu, otevření souboru};
+  \node[view] (list) at (-4.6,-2.7) {\textbf{TableWindow}\\seznam bodů};
+  \node[view] (gr)   at (0,-2.7)    {\textbf{GraphicsWindow}\\kresba bodů};
+  \node[view] (sql)  at (4.6,-2.7)  {\textbf{SqlWindow}\\SQL dotaz};
+  \node[data, minimum width=12.8cm, minimum height=1.1cm] (dm) at (0,-5.6)
+    {\textbf{PointsDataModule}\\jediné spojení, jediná upravitelná tabulka bodů};
+  % hlavní okno řídí okna: svislá větev a vodorovná sběrnice
+  \draw[thick] (main.south) -- (0,-1.45);
+  \draw[thick] (-4.6,-1.45) -- (4.6,-1.45);
+  \draw[arr] (-4.6,-1.45) -- (list.north);
+  \draw[arr] (0,-1.45)    -- (gr.north);
+  \draw[arr] (4.6,-1.45)  -- (sql.north);
+  \node[lbl, above right] at (-2,-1.4) {\texttt{FileOpened}, \texttt{PointsChanged}};
+  % okna volají datový modul
+  \draw[arr] (list) -- node[lbl, align=center] {\texttt{PointsSource}\\\texttt{FindPoint}} (list |- dm.north);
+  \draw[arr] (gr)   -- node[lbl, align=center] {\texttt{OpenArea}\\\texttt{GetBounds}} (gr |- dm.north);
+  \draw[arr] (sql)  -- node[lbl, align=center] {\texttt{Connection}\\\texttt{Refresh}} (sql |- dm.north);
+  % po stranách souměrně: otevření souboru a událost o změně
+  \draw[arr] (main.east) -| node[lbl, pos=0.75, rotate=-90] {\texttt{OpenFile}}
+    (7.1,-5.6) -- (dm.east);
+  \draw[arr, dashed] (dm.west) -- (-7.1,-5.6) |- node[lbl, pos=0.25, rotate=90]
+    {\texttt{OnPointsChanged}} (main.west);
 \end{tikzpicture}
 
-{\footnotesize šipka = \uv{používá} (\texttt{uses})}
 \end{center}
 
-Kdyby data byla v hlavním okně, okna by potřebovala hlavní okno a hlavní okno
-okna -- kruhový odkaz (chyba F2047) a část \texttt{uses} by musela být dole
-v \texttt{implementation}.
-
-\medskip
-\textbf{Start a otevření souboru.} V \texttt{DBPoints.dpr} vznikne nejdřív datový
-modul, pak hlavní okno a ostatní okna; menu Zobrazit je jen ukazuje. Soubor otevírá
-menu Soubor $\rightarrow$ Otevřít (Ctrl+O); data otevře datový modul:
-
-\begin{verbatim}
-procedure TPointsDM.OpenFile(const FileName: string);
-begin
-  Connection.Close;                  // zavře i tabulky a dotazy
-  Connection.Database := FileName;   // nový soubor
-  try
-    // Indexy pro grafiku (založí se jen poprvé)
-    Connection.ExecSQL(
-      'CREATE INDEX IF NOT EXISTS PointsX ON Points (X)');
-    Connection.ExecSQL(
-      'CREATE INDEX IF NOT EXISTS PointsY ON Points (Y)');
-    PointsTable.Open;                // čísla bodů a první blok
-  except
-    Connection.Close;                // vadný soubor nenechat otevřený
-    Changed;                         // okna ukážou "bez souboru"
-    raise;                           // hlášku ukáže Delphi
-  end;
-end;
-
-procedure TDBPointsForm.OpenFile(const FileName: string);
-begin
-  Caption := 'DBPoints';             // titulek bez souboru
-  PointsDM.OpenFile(FileName);       // při chybě výjimka
-  GraphicsForm.ShowAll;              // grafika: pohled na všechny body
-  Caption := 'DBPoints – ' + ExtractFileName(FileName);
-end;
-\end{verbatim}
+\begin{itemize}
+  \item šipka: kdo koho volá, plná přímo (\texttt{uses}), čárkovaná událostí,
+  \item odkazy jen dolů, \texttt{PointsDataModule} okna nezná,
+  \item data v \texttt{MainForm} by vedla ke kruhovému odkazu,
+  \item \texttt{PointsDataModule} vzniká první, okna na něj odkazují,
+  \item Otevřít (Ctrl+O): \texttt{OpenFile} otevře soubor, založí indexy X a Y,
+  \item nový soubor a změna bodů: \texttt{FileOpened}, \texttt{PointsChanged}.
+\end{itemize}
 
 % ==================================================
 % 3. DATA NA JEDNOM MÍSTĚ
@@ -131,278 +102,64 @@ end;
 
 \section{Data na jednom místě}\label{sec:data}
 
-\textbf{Problém.} Seznam, grafika a SQL dotaz mají do budoucna body číst
-i upravovat. Každý dataset LiteDAC má ale vlastní kopii dat v paměti a o změnách
-v ostatních neví. Ověřeno testem na otevřeném seznamu (SmartFetch):
-
-\medskip
-{\small
-\begin{tabular}{@{}p{5.5cm}p{9cm}@{}}
-\toprule
-Změna přes jinou komponentu & Co vidí otevřený seznam \\
-\midrule
-UPDATE, INSERT, DELETE & starý stav, dokud se neobnoví \\
-\texttt{Refresh} & aktuální stav, ale kurzor skočí na první bod \\
-\texttt{RefreshRecord} & zkreslené číslo bodu (32 bitů) -- nepoužívat \\
-zápis přes druhé spojení & chyba \uv{database is locked} \\
-čtení (\texttt{SELECT}) & bez problému \\
-\bottomrule
-\end{tabular}}
-
-\medskip
-\textbf{Řešení.} Data a datová logika jsou v datovém modulu \texttt{PointsDM}.
-Upravuje se jediná tabulka \texttt{PointsDM.PointsTable}; seznam s ní pracuje přímo
-a grafika ji použije pro budoucí úpravy, takže není co synchronizovat. Ostatní
-komponenty data jen čtou.
-
-\begin{center}
-\begin{tikzpicture}[node distance=12mm and 5mm]
-  \node[data, minimum width=11.6cm, text width=11cm, align=left] (dm) {%
-    \textbf{PointsDM} (datový modul)\\[2pt]
-    \begin{tabular}{@{}ll@{}}
-    \texttt{Connection} & jediné spojení na soubor \\
-    \texttt{PointsTable} & jediná upravitelná tabulka bodů \\
-    \texttt{PointsSource} & spojka pro grid a navigátor \\
-    \texttt{OpenFile}, \texttt{FindPoint}, \texttt{Refresh} & otevření, skok na bod, obnova \\
-    \texttt{GetBounds}, \texttt{OpenArea} & pro grafiku: rozsah, body ve výřezu \\
-    \texttt{OnPointsChanged} & oznámení \uv{body se změnily} \\
-    \end{tabular}};
-  \node[view, below=of dm.south west, anchor=north west] (list)
-    {\textbf{Seznam bodů}\\grid, navigátor\\\footnotesize přes \texttt{PointsSource}};
-  \node[view, below=of dm.south] (gr)
-    {\textbf{Grafika}\\čte výřez\\\footnotesize úpravy později\\\footnotesize přes \texttt{PointsTable}};
-  \node[view, below=of dm.south east, anchor=north east] (sql)
-    {\textbf{SQL dotaz}\\SELECT jen čtení\\\footnotesize příkazy, po nich \texttt{Refresh}};
-  \draw[arr] (list.north) -- (list.north |- dm.south);
-  \draw[arr] (gr) -- (dm);
-  \draw[arr] (sql.north) -- (sql.north |- dm.south);
-\end{tikzpicture}
-\end{center}
-
-\textbf{Pravidla:}
-\begin{enumerate}
-  \item Zapisuje se přes \texttt{PointsDM.PointsTable} (seznam, později grafika).
-  \item Číst se smí odkudkoli (\texttt{DrawTable}, \texttt{FindQuery}, výsledek SQL
-        dotazu je jen pro čtení).
-  \item Změna zvenku (SQL, import, výpočty) končí voláním \texttt{PointsDM.Refresh}.
-  \item Jedno spojení, nikdy \texttt{RefreshRecord}.
-  \item Před SQL příkazem se uloží rozpracovaná úprava (\texttt{CheckBrowseMode}).
-  \item Každá změna bodů končí událostí \texttt{OnPointsChanged} a hlavní okno
-        pak ve všech oknech zavolá \texttt{PointsChanged}. Každé se obnoví
-        po svém:
-        seznam se jen překreslí (jeho tabulku obnovil už datový modul),
-        grafika se překreslí z databáze, SQL okno spustí SELECT znovu.
-\end{enumerate}
-
-\textbf{Rozpracovaná úprava.} Změna v gridu je v databázi až po \texttt{Post}
-(fajfka v navigátoru, přechod na jiný řádek, Enter). Do té doby ji grid označuje
-znakem \texttt{I} v levém sloupci a SQL by ji neviděl. Navíc \texttt{Refresh} po
-SQL změně by ji uložil až \emph{po} ní a tiše přepsal stejné pole. Proto SQL okno
-rozpracovanou úpravu ukládá ještě před spuštěním příkazu -- změny pak jdou v tom
-pořadí, v jakém je uživatel udělal. Když úpravu databáze odmítne (\texttt{CHECK}),
-SQL se nespustí a chyba se ukáže v okně.
-
-\textbf{Jak se změna dostane do oken:}
-
-\begin{center}
-\begin{tikzpicture}
-  % 1. řádek: kdo mění data
-  \node[view] (g) at (0,0)    {\textbf{úprava v gridu}\\\texttt{Edit}, \texttt{Post}};
-  \node[view] (k) at (4.6,0)  {\textbf{úprava v grafice} (později)\\\texttt{FindPoint}, \texttt{Edit}, \texttt{Post}};
-  \node[view] (s) at (9.2,0)  {\textbf{SQL příkaz}\\\texttt{Execute}};
-  % 2. řádek: kde se změna zachytí
-  \node[data, minimum width=8.2cm] (a) at (2.3,-2)
-    {\texttt{PointsTable}: \texttt{AfterPost}, \texttt{AfterDelete}};
-  \node[data, minimum width=3.6cm] (r) at (9.2,-2)
-    {\texttt{PointsDM.Refresh}\\\footnotesize obnoví seznam,\\\footnotesize kurzor zůstane na bodu};
-  % 3. řádek: oznámení
-  \node[data, minimum width=4cm] (e) at (6.2,-4)
-    {\texttt{OnPointsChanged} $\rightarrow$ hlavní okno};
-  % 4. řádek: co se stane v oknech
-  \node[view] (lg) at (0,-6)  {\textbf{seznam}\\překreslí se\\\footnotesize data už v \texttt{PointsTable}};
-  \node[view] (gg) at (4.6,-6) {\textbf{grafika}\\překreslí se\\\footnotesize výřez z databáze};
-  \node[view] (qq) at (9.2,-6) {\textbf{SQL okno}\\SELECT znovu\\\footnotesize kurzor zůstane};
-  % šipky
-  \draw[arr] (g) -- (g |- a.north);
-  \draw[arr] (k) -- (k |- a.north);
-  \draw[arr] (s) -- (r);
-  \draw[arr] (a.south -| e) -- (e);
-  \draw[arr] (r.south) |- (e.east);
-  \draw[arr] (e) -- (gg);
-  \draw[arr] (e) -- (qq);
-  \draw[arr] (e) -- (lg);
-  \draw[arr, dashed] (g |- a.south) -- (lg);
-\end{tikzpicture}
-\end{center}
-
-\textbf{Obnova s návratem na bod} (\texttt{PointsDM.Refresh}):
-\begin{verbatim}
-// bod pod kurzorem
-Number := PointsTable.FieldByName('PointNumber').AsLargeInt;
-PointsTable.Refresh;                // nikdy RefreshRecord
-if not PointsTable.IsEmpty then
-  GoNear(Number);                   // zpět na bod (smazaný: na další)
-Changed;                            // hlavní okno obnoví všechna okna
-\end{verbatim}
-
-\textbf{Vlastnosti řešení:}
+\subsubsection*{Problém}
 \begin{itemize}
-  \item Upravitelná data jsou v paměti jednou -- mezi okny nevznikne rozpor.
-  \item Okna jsou pohledy a znají jen datový modul; ten okna nezná
-        (oznámí změnu událostí, okna obnoví hlavní okno, které je zná).
-        Žádný kruhový odkaz.
-  \item Seznam a grafika sdílejí aktuální bod: až grafika bude vybírat body,
-        \texttt{FindPoint} vybere bod i v seznamu.
-  \item Budoucí funkce -- úpravy v grafice, import, výpočty i \texttt{TPointDatabase}
-        v GeoSoftu -- jen použijí \texttt{PointsTable} nebo zavolají \texttt{Refresh}.
-  \item \texttt{Refresh} u obřího souboru znovu načte čísla všech bodů (změřeno
-        0,6\,s na milion bodů) -- jen po změně zvenku,
-        ne po úpravě v gridu.
+  \item všechna okna jsou jen pohled do jedné databáze,
+  \item pro vykreslení si každé drží v paměti část dat,
+  \item po změně v databázi je ta část zastaralá,
+  \item pohled se musí obnovit, jinak okno ukazuje starý stav.
 \end{itemize}
 
-{\footnotesize Ověřeno testem: úprava v gridu překreslí grafiku; SQL změna nechá
-kurzor na stejném bodu, smazaný bod posune kurzor na nejbližší další; SELECT
-vidí rozpracovanou úpravu, UPDATE téhož pole po ní zůstane platný.}
-
-% ==================================================
-% 4. SPLNĚNÍ ZADÁNÍ
-% ==================================================
-
-\section{Splnění zadání}
-
-{\small
-\begin{tabular}{@{}p{4.2cm}p{10.3cm}@{}}
+\begin{table}[h!]
+\centering
+\begin{tabular*}{0.95\textwidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
-Bod zadání & Řešení \\
+Okno & Co drží v paměti & Jak se obnoví \\
 \midrule
-LiteDAC & \texttt{TLiteConnection} v režimu Direct (SQLite přímo v programu,
-  bez \texttt{sqlite3.dll}). \\
-\addlinespace
-Tabulka jen pohled & \texttt{TDBGrid} kreslí jen viditelné řádky, data jsou v databázi. \\
-\addlinespace
-Tabulkový přístup & \texttt{TLiteTable}: grid, navigátor i úpravy bez psaného SQL. \\
-\addlinespace
-V paměti jen výřez & SmartFetch: celé body jen v bloku 100 kolem kurzoru; navíc
-  čísla všech bodů (kapitola~\ref{sec:princip}). \\
-\addlinespace
-Rychlý pohyb & Posuvník přes celý soubor, skok kamkoli dočte jen potřebný blok. \\
-\addlinespace
-Rychlé hledání & Pořadí bodu přes index na čísle bodu. \\
-\addlinespace
-Grafika jen z okna & Obdélník okna jako podmínka tabulky, indexy na X a Y. \\
+seznam & čísla bodů a blok 100 bodů (\texttt{PointsTable}) & \texttt{Refresh}, překreslení \\
+grafika & jen nakreslený obraz (body čte při kreslení) & překreslení \\
+SQL okno & přečtené řádky výsledku (\texttt{Query}) & \texttt{SELECT} znovu \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}
+\end{table}
 
-\medskip
-Výjimkou z tabulkového přístupu jsou krátké kousky SQL, všechny v datovém modulu:
-pořadí bodu pro hledání, rozsah souřadnic a podmínka výřezu (\texttt{FilterSQL})
-pro grafiku a založení indexů X a Y při otevření souboru. Body se čtou a upravují
-tabulkově, okna žádné SQL nemají (kromě okna SQL dotaz). Tabulkové hledání (\texttt{Locate},
-\texttt{FindKey}) by na milionu bodů trvalo přes 10\,s.
+\subsubsection*{Řešení}
+\begin{itemize}
+  \item tři místa jsou pohled do jedné databáze: seznam, grafika, SQL okno,
+  \item každé umí body zobrazit i změnit (grafika zatím jen zobrazuje),
+  \item změna v jednom místě obnoví zobrazení ve zbylých dvou,
+  \item data drží \texttt{PointsDM}, jediné spojení na soubor,
+  \item obnovu řídí \texttt{MainForm} (\texttt{OnPointsChanged}, \texttt{PointsChanged}).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[lbl/.style={font=\footnotesize}]
+  \node[data, minimum width=4cm, minimum height=1.1cm] (dm) at (0,0)
+    {\textbf{PointsDM}\\jedna databáze};
+  \node[view] (list) at (-5.2,0)  {\textbf{seznam}};
+  \node[view] (sql)  at (5.2,0)   {\textbf{SQL okno}};
+  \node[view] (gr)   at (0,-2.4)  {\textbf{grafika}};
+  % změna jde do databáze
+  \draw[arr] ([yshift=2mm]list.east) -- node[lbl, above] {změna} ([yshift=2mm]dm.west);
+  \draw[arr] ([yshift=2mm]sql.west)  -- node[lbl, above] {změna} ([yshift=2mm]dm.east);
+  % obnova jde do všech míst
+  \draw[arr, dashed] ([yshift=-2mm]dm.west) -- node[lbl, below] {obnova} ([yshift=-2mm]list.east);
+  \draw[arr, dashed] ([yshift=-2mm]dm.east) -- node[lbl, below] {obnova} ([yshift=-2mm]sql.west);
+  \draw[arr, dashed] ([xshift=-3mm]dm.south) -- node[lbl, left] {obnova} ([xshift=-3mm]gr.north);
+  \draw[arr, gray] ([xshift=3mm]gr.north) -- node[lbl, right, gray] {změna (později)} ([xshift=3mm]dm.south);
+\end{tikzpicture}
+\end{center}
 
 % ==================================================
-% 5. NAČÍTÁNÍ DAT DO PAMĚTI
-% Dataset pod gridem, srovnání s BDE, SmartFetch
+% 4. DATOVÝ MODUL
+% Tabulka Points, komponenty, načítání, hledání, výřez
 % ==================================================
 
-\section{Načítání dat do paměti}\label{sec:princip}
+\section{Datový modul}\label{sec:dm}
 
-\texttt{TDBGrid} data nevlastní: drží jen viditelné řádky a posuvník řídí podle
-tabulky (\texttt{RecordCount}, \texttt{RecNo}). O obsahu paměti tedy rozhoduje
-tabulka pod gridem. Proti klasickému řešení s BDE (Delphi~6) se liší jen spodní
-vrstvy:
+\subsection{Tabulka \texttt{Points}}
 
-\medskip
-\begin{tabular}{@{}lll@{}}
-\toprule
-Vrstva & Delphi 6 (BDE) & DBPoints (LiteDAC) \\
-\midrule
-zobrazení & \texttt{TDBGrid}, \texttt{TDBNavigator} & stejné \\
-spojka & \texttt{TDataSource} & stejné \\
-tabulka & \texttt{TTable} & \texttt{TLiteTable} \\
-knihovna & BDE & LiteDAC \\
-databáze & Paradox, dBase & SQLite \\
-\bottomrule
-\end{tabular}
-
-\begin{verbatim}
-BDE     (kurzor oběma směry, v RAM jen výřez):
-  soubor .DB <--> BDE (kurzor) <--> TTable --> TDBGrid
-
-LiteDAC (výsledek jen dopředu, řádky se drží v RAM):
-  SQLite --> LiteDAC --> TLiteTable (seznam v RAM) --> TDBGrid
-\end{verbatim}
-
-\textbf{BDE.} Paradox je soubor záznamů s indexem; BDE v něm drží kurzor a posouvá
-ho oběma směry. Záznamy se čtou přímo ze souboru, v paměti je jen zobrazený výřez.
-
-\textbf{SQLite.} Výsledek dotazu \texttt{SELECT} jde číst jen dopředu. Aby se grid
-mohl vracet a skákat, musí si \texttt{TLiteTable} přečtené řádky pamatovat; bez
-nastavení by postupně držela celý soubor.
-
-\textbf{SmartFetch.} Režim LiteDAC, který chování BDE napodobuje: v paměti drží čísla
-všech bodů (jako rejstřík) a celé body jen v jednom bloku kolem kurzoru. Posuvník
-zná celý soubor, skok kamkoli dočte jen potřebný blok. Čísla bodů zaberou asi
-155\,B na bod (asi 16\,MB na sto tisíc bodů, 156\,MB na milion).
-
-\medskip
-\textbf{Změřeno na milionu bodů} (Win32, soubor s indexy X a Y):
-
-\medskip
-\begin{tabular}{@{}ll@{}}
-\toprule
-Činnost & Hodnota \\
-\midrule
-paměť celého programu & 165\,MB \\
-otevření souboru & 0,4\,s \\
-skok kamkoli posuvníkem & 3\,ms \\
-najít bod & 47\,ms \\
-obnova po SQL změně & 0,6\,s (znovu čísla všech bodů) \\
-\bottomrule
-\end{tabular}
-
-\medskip
-Paměť roste s velikostí souboru; 32bitový program tak zvládne zhruba
-do 10~milionů bodů.
-
-\textbf{Alternativy.} Ruční pohyblivé okno (\texttt{FilterSQL} + \texttt{Limit}, v paměti
-jen sto bodů) se chová jako BDE, ale posuvník gridu zná jen okno a poskakuje.
-Přesnou náhradu by dal vlastní virtuální grid; vyžaduje vlastní kód a úpravy bodů
-mimo navigátor. SmartFetch nevyžaduje žádný kód.
-
-\textbf{Výhody proti BDE.} BDE se nevyvíjí, je 32bitové, bez Unicode a vyžaduje
-instalaci. SQLite s LiteDAC je jeden soubor bez instalace, 64bitový, s Unicode,
-transakcemi, kontrolou dat (\texttt{CHECK}) a možností SQL dotazů.
-
-\medskip
-\textbf{Převod pojmů}
-
-\begin{tabular}{@{}lll@{}}
-\toprule
-Delphi 6 (BDE) & Delphi 13 (LiteDAC) & Poznámka \\
-\midrule
-\texttt{TDatabase} + alias & \texttt{TLiteConnection.Database} & cesta k souboru \\
-\texttt{TTable} & \texttt{TLiteTable} & tabulkový přístup \\
-\texttt{IndexName} & \texttt{OrderFields} & řazení (\texttt{ORDER BY}) \\
-\texttt{SetRange} & \texttt{FilterSQL} & podmínka (\texttt{WHERE}) \\
-\texttt{FindKey}, \texttt{Locate} & \texttt{FindKey}, \texttt{Locate} & jsou, ale bez indexu \\
-\texttt{TQuery} & \texttt{TLiteQuery} & SQL dotaz \\
--- & \texttt{SmartFetch}, \texttt{FetchRows} & řízení paměti \\
-\bottomrule
-\end{tabular}
-
-\medskip
-{\footnotesize Popis BDE vychází ze znalosti jeho API; BDE v Delphi~13 není, ověřit
-lze ve zdrojáku \texttt{DBTables.pas} z Delphi~6.}
-
-% ==================================================
-% 6. SEZNAM BODŮ
-% Tabulka Points, nastavení PointsTable, Najít
-% ==================================================
-
-\section{Seznam bodů}
-
-\textbf{Tabulka \texttt{Points}} je stejná jako v GeoSoftu (\texttt{TPointDatabase}):
+Stejná jako v GeoSoftu (\texttt{TPointDatabase}):
 
 \begin{verbatim}
 CREATE TABLE Points (
@@ -418,269 +175,160 @@ CREATE TABLE Points (
 ) STRICT
 \end{verbatim}
 
-Číslo bodu je primární klíč, takže má index. \texttt{CHECK} hlídá databáze sama --
-špatný bod nejde uložit ani z gridu, ani z okna SQL dotaz. X roste na jih,
-Y na západ (S-JTSK).
+\begin{itemize}
+  \item klíčem je číslo bodu, samostatné ID není,
+  \item seznam je řazený podle čísla, původní pořadí se nezachovává,
+  \item neznámá výška je 0, ne \texttt{NULL},
+  \item ukládá se hned po \texttt{Post} (jiný řádek, fajfka v navigátoru),
+  \item pro body stačí SQLite s indexy X a Y, SpatiaLite není potřeba.
+\end{itemize}
 
-\medskip
-\textbf{Okno} má nahoře grid (\texttt{PointsGrid}), dole navigátor a hledání. Data
-okno nemá -- grid i navigátor ukazují na datový modul:
+\subsection{Komponenty a nastavení}
+
+\begin{itemize}
+  \item vše se nastavuje v Object Inspectoru, bez kódu,
+  \item horní řada je seznam: \texttt{Connection}, \texttt{PointsTable}, \texttt{PointsSource},
+  \item dolní řada jen čte pro hledání a grafiku: \texttt{FindQuery}, \texttt{DrawTable}, \texttt{BoundsQuery}.
+\end{itemize}
 
 \begin{center}
-\begin{tikzpicture}[node distance=6mm]
-  \node[view] (w) {\textbf{okno seznamu}\\\texttt{PointsGrid}, \texttt{Navigator}};
-  \node[data, right=of w] (src) {\texttt{PointsSource}};
-  \node[data, right=of src] (tab) {\texttt{PointsTable}};
-  \node[data, right=of tab] (con) {\texttt{Connection}};
-  \draw[arr] (w) -- (src);
-  \draw[arr] (src) -- (tab);
-  \draw[arr] (tab) -- (con);
-\end{tikzpicture}
-\end{center}
-
-\textbf{Nastavení komponent} (Object Inspector, bez kódu). Datový modul vzniká
-v programu první, aby na něj okna mohla odkazovat:
-
-\medskip
 {\small
-\begin{tabular}{@{}p{2.6cm}p{5.4cm}p{6.5cm}@{}}
+\begin{tabular*}{0.95\textwidth}{@{\extracolsep{\fill}}lll@{}}
 \toprule
 Komponenta & Vlastnost & Význam \\
 \midrule
 \texttt{Connection} & \texttt{Options.Direct = True} & SQLite v programu, bez \texttt{sqlite3.dll} \\
- & \texttt{LoginPrompt = False} & SQLite nemá přihlášení \\
+ & \texttt{LoginPrompt = False} & bez přihlašovacího okna \\
 \addlinespace
-\texttt{PointsTable} & \texttt{TableName = Points} & tabulka \\
+\texttt{PointsTable} & \texttt{TableName = Points} & tabulka bodů \\
  & \texttt{OrderFields = PointNumber} & řazení podle čísla bodu \\
- & \texttt{SmartFetch.Enabled = True} & v paměti čísla bodů + jeden blok \\
- & \texttt{SmartFetch.LiveBlock = True} & vždy jen jeden blok celých bodů (výchozí) \\
+ & \texttt{SmartFetch.Enabled = True} & při otevření jen čísla všech bodů \\
+ & \texttt{SmartFetch.LiveBlock = True} & jen jeden blok, starý se zahodí \\
  & \texttt{FetchRows = 100} & velikost bloku \\
- & \texttt{Options.QueryRecCount = True} & tabulka zná počet bodů, posuvník přes celý soubor \\
- & \texttt{DataTypeMap} & \texttt{PointNumber} jako 64 bitů, \texttt{Description} jako řetězec 32 \\
- & \texttt{Options.DefaultValues = True} & nový bod dostane výchozí hodnoty \\
- & \texttt{AfterPost}, \texttt{AfterDelete} & oznámení změny oknům (grafika) \\
+ & \texttt{Options.QueryRecCount = True} & posuvník přes celý soubor \\
+ & \texttt{DataTypeMap} & číslo bodu 64 bitů, popis 32 znaků \\
+ & \texttt{Options.DefaultValues = True} & nový bod s výchozími hodnotami \\
+ & \texttt{AfterPost}, \texttt{AfterDelete} & oznámení změny \\
 \addlinespace
 \texttt{PointsSource} & \texttt{DataSet = PointsTable} & spojka pro grid a navigátor \\
 \addlinespace
-\texttt{FindQuery} & \texttt{SQL} & \texttt{SELECT count(*) \dots{} < :Number}, pořadí bodu \\
-\addlinespace
-\texttt{PointsGrid}, \texttt{Navigator} & \texttt{DataSource} & \texttt{PointsDM.PointsSource}, okno ukazuje na datový modul \\
+\texttt{FindQuery} & \texttt{SQL} & pořadí bodu \\
+\texttt{DrawTable} & \texttt{UniDirectional = True} & body ve výřezu, čte jen dopředu \\
+\texttt{BoundsQuery} & \texttt{SQL} & rozsah souřadnic \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}}
+\end{center}
 
-\medskip
-Okno seznamu nemá kromě tlačítka Najít žádný kód. Listování, posuvník, úpravy
-v buňkách, nový bod, mazání i ukládání (\texttt{Post}) obstarají \texttt{TDBGrid},
-\texttt{TDBNavigator} a \texttt{PointsTable} samy. Otevření souboru je v kapitole~2,
-obnova po změně v kapitole~\ref{sec:data}.
+\subsection{Jak se čtou data}
 
-\medskip
-Bez \texttt{DataTypeMap} by se 15místná čísla bodů četla jako 32 bitů a tiše zkreslila
-a popis by byl memo, do kterého nejde psát.
+\subsubsection*{Otevření souboru (\texttt{Connection}, \texttt{OpenFile})}
+\begin{itemize}
+  \item jedno spojení pro všechny komponenty, SQLite přímo v programu,
+  \item poprvé se založí indexy X a Y pro grafiku, pak se otevře \texttt{PointsTable}.
+\end{itemize}
 
-\medskip
-\textbf{Najít} (\texttt{PointsDM.FindPoint}, používá ho seznam a později i grafika).
-Seznam je seřazený podle čísla bodu, takže počet bodů s menším číslem je přesně
-pořadí hledaného bodu. Ten počet spočítá index (\texttt{FindQuery}) a tabulka skočí
-na dané pořadí; grid ho ukáže sám:
+\subsubsection*{Seznam (\texttt{PointsTable}, \texttt{PointsSource})}
+\begin{itemize}
+  \item \texttt{SmartFetch}: v paměti čísla všech bodů jako rejstřík,
+  \item celé body jen v bloku 100 kolem kurzoru, starý blok se zahodí,
+  \item grid kreslí přes \texttt{PointsSource} jen viditelné řádky,
+  \item posuvník zná počet všech bodů, skok kamkoli dočte jen potřebný blok,
+  \item úprava v gridu jde rovnou do souboru, kontrolu dat dělá databáze (\texttt{CHECK}).
+\end{itemize}
 
-\begin{verbatim}
-function TPointsDM.GoNear(Number: Int64): Boolean;
-begin
-  FindQuery.ParamByName('Number').AsLargeInt := Number;
-  FindQuery.Open;    // SELECT count(*) ... WHERE PointNumber < :Number
-  try
-    // pořadí bodu, nejvýš konec seznamu
-    PointsTable.RecNo := Min(FindQuery.Fields[0].AsInteger + 1,
-                             PointsTable.RecordCount);
-  finally
-    FindQuery.Close;
-  end;
-  Result := PointsTable.FieldByName('PointNumber').AsLargeInt = Number;
-end;
-\end{verbatim}
+\subsubsection*{Hledání (\texttt{FindQuery}, \texttt{FindPoint})}
+\begin{itemize}
+  \item seznam je seřazený podle čísla bodu,
+  \item \texttt{FindQuery} spočítá přes index, kolik bodů má menší číslo, to je pořadí,
+  \item \texttt{PointsTable} skočí na pořadí, grid bod ukáže sám,
+  \item když bod není, kurzor se vrátí; stejně se po SQL příkazu vrací na bod.
+\end{itemize}
 
-\texttt{FindPoint} volá \texttt{GoNear} a když bod není, vrátí kurzor na původní místo.
-
-\texttt{Locate} i \texttt{FindKey} dají stejný výsledek, ale index v souboru nepoužijí --
-procházejí čísla bodů v paměti (milion bodů: 11--14\,s proti 0,1\,s).
-\texttt{IndexFieldNames} (řazení v paměti) LiteDAC se SmartFetch nedovolí.
+\subsubsection*{Grafika (\texttt{DrawTable}, \texttt{BoundsQuery}, \texttt{OpenArea})}
+\begin{itemize}
+  \item \texttt{BoundsQuery} přečte z indexů rozsah souřadnic pro pohled na všechny body,
+  \item při kreslení dá \texttt{OpenArea} tabulce \texttt{DrawTable} obdélník okna jako podmínku,
+  \item \texttt{DrawTable} čte jen dopředu: bod se nakreslí a zapomene,
+  \item indexy X a Y najdou jen body v pásu, index dostane užší strana okna.
+\end{itemize}
 
 % ==================================================
-% 7. GRAFIKA
-% Jen výřez, indexy, pohled
+% 5. SEZNAM BODŮ
+% Okno: grid, navigátor, Najít
+% ==================================================
+
+\section{Seznam bodů}
+
+\begin{itemize}
+  \item nahoře grid \texttt{PointsGrid}, dole navigátor a pole Najít,
+  \item grid i navigátor ukazují na \texttt{PointsDM.PointsSource}, data okno nemá,
+  \item listování, úpravy, nový bod, mazání a uložení obstarají komponenty samy,
+  \item z ovládacích prvků má vlastní kód jen tlačítko Najít (\texttt{FindPoint}),
+  \item nový soubor: smaže hledané číslo (\texttt{FileOpened}),
+  \item změna bodů: zavře editor buňky a překreslí se (\texttt{PointsChanged}).
+\end{itemize}
+
+% ==================================================
+% 6. GRAFIKA
+% Okno: pohled, zoom, posun
 % ==================================================
 
 \section{Grafika}
 
-\textbf{Jen body v okně.} Při každém překreslení předá grafika obdélník okna
-datovému modulu (\texttt{PointsDM.OpenArea}). Ten ho dá tabulce \texttt{DrawTable}
-jako podmínku a z databáze přijdou jen body v něm:
+\begin{itemize}
+  \item pohled dávají tři čísla: \texttt{FLeftY}, \texttt{FTopX}, \texttt{FScale},
+  \item sever nahoře: větší X níž, větší Y víc vlevo,
+  \item kolečko mění měřítko, místo pod myší zůstává, tažení posouvá,
+  \item nový soubor: pohled na všechny body (\texttt{FileOpened}),
+  \item bod se souřadnicí 0 se do rozsahu nepočítá, pohled by utekl k počátku,
+  \item změna bodů: překreslí se z databáze (\texttt{PointsChanged}).
+\end{itemize}
 
-\begin{verbatim}
-DrawTable.FilterSQL := 'Y BETWEEN ... AND ... AND X BETWEEN ... AND ...';
-\end{verbatim}
-
-Grafika SQL nezná, jen čte body z \texttt{PointsDM.DrawTable} a kreslí je.
-\texttt{DrawTable} čte jen dopředu (\texttt{UniDirectional = True}): bod se nakreslí
-a zapomene. V paměti je jen právě čtený blok, ať je bodů kolik chce.
-
-\textbf{Indexy X a Y.} Bez nich by SQLite při každém překreslení prošel celou
-tabulku. S indexy \texttt{PointsX} a \texttt{PointsY} (zakládá je datový modul při
-otevření souboru) najde jen body ve správném pásu a druhou souřadnici dofiltruje.
-V jednom dotazu použije jen jeden index a sám nepozná, který pás je užší (nemá
-statistiky rozsahů), proto ho volí \texttt{OpenArea}: index dostane strana okna,
-která je vůči rozsahu všech bodů užší, druhé ose znaménko \texttt{+} index vypne:
-
-\begin{verbatim}
-if (XMax - XMin) * FWidthY < (YMax - YMin) * FWidthX then
-  PartY := '+' + PartY             // okno užší v X: index podle X
-else
-  PartX := '+' + PartX;            // okno užší v Y: index podle Y
-\end{verbatim}
-
-Rozsah všech bodů (\texttt{FWidthX}, \texttt{FWidthY}) uloží \texttt{GetBounds}.
-Okno je pořád ohraničené ze všech čtyř stran, mění se jen to, kterou stranu hledá
-index.
-
-\medskip
-\textbf{Změřeno na milionu bodů} (jen čtení bodů, bez kreslení):
-
-\medskip
-\begin{tabular}{@{}lrrrr@{}}
-\toprule
-Pohled & Bodů & Bez indexů & Jen index Y & Užší strana \\
-\midrule
-tisícina šířky & 1\,000 & 137\,ms & 1,7\,ms & 1,7\,ms \\
-setina šířky & 10\,000 & 151\,ms & 16\,ms & 16\,ms \\
-čtvrtina šířky & 250\,000 & 395\,ms & 409\,ms & 417\,ms \\
-celý soubor & 1\,000\,000 & 1,2\,s & 1,7\,s & 1,7\,s \\
-úzký pás X přes celé Y & 10\,000 & 203\,ms & 545\,ms & 16\,ms \\
-\bottomrule
-\end{tabular}
-
-\medskip
-U přiblíženého pohledu jsou indexy 10 až 80krát rychlejší, u celého souboru
-nepomohou. Daň indexů: soubor naroste asi na dvojnásobek (45 na 88\,MB).
-
-\textbf{Zamítnuté alternativy.} Dva složené indexy (X,\,Y) a (Y,\,X) jsou stejně
-rychlé (SQLite i ze složeného indexu hledá jen první souřadnici), ale soubor je
-o 17\,MB větší. Průnik obou indexů je 3 až 100krát pomalejší. Prostorový R*Tree
-(používá ho i SpatiaLite) hledá obdélník najednou, ale potřebuje virtuální
-tabulku a triggery, které by běžely i v GeoSoftu, a souřadnice ukládá jen na asi
-6\,cm, takže by stejně musela zůstat přesná podmínka.
-
-\textbf{Pohled.} Je dán třemi čísly: \texttt{FLeftY} (Y na levém okraji okna),
-\texttt{FTopX} (X na horním okraji) a \texttt{FScale} (pixelů na metr). Kolečko myši
-mění měřítko (místo pod myší zůstává), tažení posouvá. Sever je nahoře, takže
-větší X je níž a větší Y víc vlevo:
 \[
   x_\mathrm{px} = (\mathit{LeftY} - Y)\cdot \mathit{Scale}, \qquad
   y_\mathrm{px} = (X - \mathit{TopX})\cdot \mathit{Scale}.
 \]
 
-\textbf{Všechny body (\texttt{ShowAll}).} Po otevření souboru přečte datový modul
-(\texttt{GetBounds}, dotaz \texttt{BoundsQuery}) rozsah souřadnic (\texttt{min} a \texttt{max} X a Y) přímo
-z indexů, bez procházení tabulky. Souřadnice 0 se nepočítá -- bod bez souřadnic
-(třeba nový z navigátoru) by jinak oddálil pohled až k počátku S-JTSK.
-
-\textbf{Aktuálnost.} Po každé změně bodů (úprava v seznamu, SQL) zavolá hlavní
-okno metodu grafiky \texttt{PointsChanged} a grafika se překreslí.
-
 % ==================================================
-% 8. SQL DOTAZ
+% 7. SQL DOTAZ
 % Malá ukázka
 % ==================================================
 
 \section{SQL dotaz}
 
-Malá ukázka mimo zadání: okno spustí libovolné SQL nad otevřeným souborem
-(\texttt{TLiteQuery} nad stejným spojením). \texttt{SELECT} ukáže výsledek v gridu
-a čte ho po 25 řádcích, další až při posunu. Před každým příkazem se uloží
-rozpracovaná úprava v seznamu. Po ostatních příkazech se zavolá
-\texttt{PointsDM.Refresh}: seznam i grafika ukážou změnu a kurzor zůstane na bodu.
-Chyba SQL se ukáže v okně, program běží dál. Okno zná jen datový modul.
-
-Výsledek je jen pro čtení (\texttt{ReadOnly}), body se mění v seznamu nebo SQL
-příkazem. Po změně bodů jinde se otevřený \texttt{SELECT} spustí znovu a kurzor
-zůstane na řádku.
+\begin{itemize}
+  \item malá ukázka: libovolné SQL nad otevřeným souborem,
+  \item \texttt{Query} používá stejné spojení \texttt{Connection},
+  \item \texttt{SELECT} ukáže výsledek jen pro čtení, čte ho po 25 řádcích,
+  \item před příkazem uloží rozpracovanou úpravu v seznamu,
+  \item po příkazu \texttt{Refresh}, změnu uvidí seznam i grafika,
+  \item chyba SQL se ukáže v okně, program běží dál,
+  \item nový soubor: smaže starou hlášku (\texttt{FileOpened}),
+  \item změna bodů jinde: \texttt{SELECT} znovu (\texttt{PointsChanged}).
+\end{itemize}
 
 % ==================================================
-% 9. NAPOJENÍ DO GEOSOFTU
+% 8. NAPOJENÍ DO GEOSOFTU
 % Co lze převzít, co chybí
 % ==================================================
 
 \section{Napojení do GeoSoftu}
 
-\textbf{Co lze převzít.} Čtyři jednotky, které hlavní okno nepoužívají:
-datový modul, seznam bodů, grafika a SQL okno (\texttt{PointsDataModule},
-\texttt{TableWindow}, \texttt{GraphicsWindow}, \texttt{SqlWindow}). Ověřeno
-programem, který je převzal bez \texttt{MainForm} spolu s jednotkou GeoSoftu.
-Hlavní okno GeoSoftu pak musí:
 \begin{itemize}
-  \item vytvořit datový modul \texttt{PointsDM} před okny,
-  \item napojit jeho událost \texttt{OnPointsChanged} na metody
-        \texttt{PointsChanged} seznamu, grafiky a SQL okna,
-  \item soubor otevírat metodou \texttt{OpenFile} datového modulu a pak
-        zavolat \texttt{ShowAll} grafiky.
+  \item převzít se dají čtyři jednotky bez \texttt{MainForm} (ověřeno),
+  \item hlavní okno GeoSoftu vytvoří \texttt{PointsDM} před okny,
+  \item napojí \texttt{OnPointsChanged} na \texttt{PointsChanged} všech oken,
+  \item po \texttt{OpenFile} zavolá \texttt{FileOpened} všech oken,
+  \item tabulka \texttt{Points} je stejná jako v \texttt{TPointDatabase}, soubory jsou společné,
+  \item indexy X a Y GeoSoftu nevadí.
 \end{itemize}
 
-\medskip
-Tabulka \texttt{Points} je stejná
-jako v \texttt{TPointDatabase}, soubory jsou tedy společné.
-Indexy X a Y z DBPoints GeoSoftu nevadí: \texttt{TPointDatabase} soubor
-s nimi načte i uloží a indexy zůstanou platné (ověřeno na milionu bodů).
-Uložení z GeoSoftu je s nimi o 23\,\% pomalejší (24,8 proti 20,1\,s),
-protože GeoSoft zapisuje celou tabulku znovu.
-
-\medskip
-\textbf{Co je potřeba dořešit:}
+\subsubsection*{Dořešit}
 \begin{itemize}
-  \item \textbf{Jedno spojení i v GeoSoftu.} \texttt{TPointDatabase} si dnes otevírá
-        vlastní spojení; při otevřeném seznamu skončí zápis chybou
-        \uv{database is locked}. Řešení: i \texttt{TPointDatabase} použije spojení
-        z datového modulu a po uložení zavolá \texttt{PointsDM.Refresh}.
-  \item \textbf{Nový soubor.} DBPoints jen otevírá existující soubory; založení
-        tabulky \texttt{Points} dělá dnes \texttt{TPointDatabase}.
-  \item \textbf{Import a export} textového seznamu.
-  \item \textbf{Nový bod z navigátoru} má X, Y a Z rovné 0. Číslo bodu a kód
-        kvality je nutné vyplnit, jinak ho LiteDAC neuloží (\uv{Field \dots{} must have
-        a value}); číslo 0 zakáže \texttt{CHECK}. Pro uživatele by to chtělo vlastní
-        dialog pro nový bod.
+  \item jedno spojení: \texttt{TPointDatabase} má vlastní, při otevřeném seznamu zápis zamkne,
+  \item založení nového souboru, dnes umí jen \texttt{TPointDatabase},
+  \item import a export textového seznamu,
+  \item nový bod: vlastní dialog, navigátor vyžaduje číslo bodu a kód kvality.
 \end{itemize}
-
-% ==================================================
-% 10. OTEVŘENÉ OTÁZKY
-% K rozhodnutí a pro návrh GeoSoftu
-% ==================================================
-
-\section{Otevřené otázky}
-
-\textbf{K rozhodnutí:}
-\begin{enumerate}
-  \item Stačí SmartFetch (čísla všech bodů v paměti), nebo musí být v paměti opravdu
-        jen výřez (vlastní virtuální grid)?
-  \item Kreslit u oddáleného pohledu na obří soubor jen jeden bod na pixel?
-\end{enumerate}
-
-\textbf{Pro návrh GeoSoftu:}
-
-\medskip
-{\small
-\begin{tabular}{@{}p{4.4cm}p{10.1cm}@{}}
-\toprule
-Otázka & Jak to má DBPoints \\
-\midrule
-Body v paměti, nebo v DB? & v databázi, okna jsou jen pohledy \\
-Samostatné ID? & ne, klíčem je číslo bodu \\
-Původní pořadí bodů? & nezachovává se, seznam je řazený podle čísla \\
-Neznámá výška? & 0, ne \texttt{NULL} -- nejde odlišit od skutečné nuly \\
-Kdy se ukládá? & hned po \texttt{Post}: fajfka, jiný řádek, Enter (LiteDAC pošle \texttt{UPDATE}) \\
-Undo/Redo? & otevřené (transakce, \texttt{CachedUpdates}, nebo tabulka změn) \\
-Verze formátu? & otevřené (\texttt{PRAGMA user\_version}) \\
-Předávání bodů výpočtům? & otevřené (číst přes \texttt{TLiteTable} do \texttt{TPoint}) \\
-SpatiaLite? & pro body stačí SQLite s indexy X a Y \\
-\bottomrule
-\end{tabular}}
 
 \end{document}

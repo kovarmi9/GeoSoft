@@ -18,7 +18,7 @@ type
     PointsSource: TDataSource;     // spojka pro grid a navigátor
     FindQuery: TLiteQuery;         // pořadí bodu: počet bodů s menším číslem
     DrawTable: TLiteTable;         // grafika: body ve výřezu, čte jen dopředu
-    BoundsQuery: TLiteQuery;       // grafika: rozsah souřadnic pro ShowAll
+    BoundsQuery: TLiteQuery;       // grafika: rozsah souřadnic (všechny body)
     procedure PointsTableAfterChange(DataSet: TDataSet);   // AfterPost a AfterDelete
   private
     FOnPointsChanged: TNotifyEvent;   // kdo chce vědět o změně bodů (hlavní okno)

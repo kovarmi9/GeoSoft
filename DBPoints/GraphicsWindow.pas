@@ -29,7 +29,7 @@ type
     FDragging: Boolean;       // právě se táhne levým tlačítkem
     procedure FitAll;         // spočítá pohled na všechny body
   public
-    procedure ShowAll;        // po otevření souboru: ukázat všechny body
+    procedure FileOpened;     // nový soubor: ukázat všechny body
     procedure PointsChanged;  // body se změnily: překreslit
   end;
 
@@ -68,7 +68,7 @@ begin
 end;
 
 // Po otevření souboru: při příštím kreslení spočítat pohled znovu
-procedure TGraphicsForm.ShowAll;
+procedure TGraphicsForm.FileOpened;
 begin
   FScale := 0;                      // Paint pak zavolá FitAll
   PaintBox.Invalidate;              // překreslit

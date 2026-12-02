@@ -19,6 +19,7 @@ type
     PointsGrid: TDBGrid;           // tabulka bodů na obrazovce (data nevlastní)
     procedure ButtonFindClick(Sender: TObject);
   public
+    procedure FileOpened;          // nový soubor: smazat hledané číslo
     procedure PointsChanged;       // body se změnily: překreslit
   end;
 
@@ -28,6 +29,13 @@ var
 implementation
 
 {$R *.dfm}
+
+// Nový soubor (volá hlavní okno): hledané číslo ze starého souboru pryč.
+// Grid ukáže nový soubor sám, ukazuje na PointsTable.
+procedure TTableForm.FileOpened;
+begin
+  EditFind.Clear;
+end;
 
 // Body se změnily (volá hlavní okno). Data seznamu jsou PointsTable
 // a tu datový modul obnovil sám, tady se jen překreslí.

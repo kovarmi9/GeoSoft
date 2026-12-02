@@ -51,8 +51,8 @@ object PointsDM: TPointsDM
   object DrawTable: TLiteTable
     Connection = Connection
     TableName = 'Points'
-    UniDirectional = True
     FetchRows = 1000
+    UniDirectional = True
     Left = 240
     Top = 104
   end

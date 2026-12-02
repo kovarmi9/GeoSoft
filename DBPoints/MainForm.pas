@@ -58,12 +58,15 @@ begin
     OpenFile(OpenDialog.FileName);
 end;
 
-// Otevře soubor: data v datovém modulu, pak grafika a titulek
+// Otevře soubor: data v datovém modulu, pak se každé okno připraví
+// na nový soubor po svém
 procedure TDBPointsForm.OpenFile(const FileName: string);
 begin
   Caption := 'DBPoints';             // titulek bez souboru (kdyby otevření selhalo)
   PointsDM.OpenFile(FileName);       // při chybě výjimka, dál se nepokračuje
-  GraphicsForm.ShowAll;              // grafika: pohled na všechny body
+  TableForm.FileOpened;              // smazat hledané číslo
+  GraphicsForm.FileOpened;           // pohled na všechny body
+  SqlForm.FileOpened;                // smazat starou hlášku
   Caption := 'DBPoints – ' + ExtractFileName(FileName);   // jméno souboru v titulku
 end;
 

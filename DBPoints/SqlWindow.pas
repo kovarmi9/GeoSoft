@@ -22,6 +22,7 @@ type
     procedure FormCreate(Sender: TObject);
     procedure ButtonRunClick(Sender: TObject);
   public
+    procedure FileOpened;       // nový soubor: smazat starou hlášku
     procedure PointsChanged;    // body se změnily: SELECT znovu
   end;
 
@@ -36,6 +37,13 @@ implementation
 procedure TSqlForm.FormCreate(Sender: TObject);
 begin
   Query.DataTypeMap.AddDBTypeRule(liteInteger, ftLargeint);
+end;
+
+// Nový soubor (volá hlavní okno): výsledek zavřel datový modul,
+// smazat i hlášku ke starému souboru
+procedure TSqlForm.FileOpened;
+begin
+  LabelResult.Caption := '';
 end;
 
 // Body se změnily jinde: otevřený výsledek SELECTu přečíst znovu (volá hlavní okno)

@@ -6,9 +6,8 @@
 interface
 
 uses
-  System.SysUtils, System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls,
-  Vcl.ExtCtrls, Vcl.Grids, Vcl.DBGrids, Data.DB, MemDS, DBAccess, LiteAccess,
-  LiteDataTypeMap, PointsDataModule;
+  System.SysUtils, System.Classes, Vcl.Controls, Vcl.Forms, Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Grids, Vcl.DBGrids, Data.DB,
+  MemDS, DBAccess, LiteAccess, LiteDataTypeMap, PointsDataModule;
 
 type
   TSqlForm = class(TForm)

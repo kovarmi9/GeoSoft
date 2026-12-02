@@ -8,8 +8,7 @@
 interface
 
 uses
-  System.SysUtils, System.Classes, System.Math, Data.DB, MemDS, DBAccess, LiteAccess,
-  LiteCall, LiteConsts;
+  System.SysUtils, System.Classes, System.Math, Data.DB, MemDS, DBAccess, LiteAccess, LiteCall, LiteConsts;
 
 type
   TPointsDM = class(TDataModule)
@@ -68,8 +67,7 @@ begin
   FindQuery.ParamByName('Number').AsLargeInt := Number;   // číslo do dotazu
   FindQuery.Open;
   try
-    PointsTable.RecNo := Min(FindQuery.Fields[0].AsInteger + 1,   // pořadí,
-                             PointsTable.RecordCount);            // nejvýš konec
+    PointsTable.RecNo := Min(FindQuery.Fields[0].AsInteger + 1, PointsTable.RecordCount);   // pořadí, nejvýš konec
   finally
     FindQuery.Close;
   end;

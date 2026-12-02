@@ -7,8 +7,8 @@
 interface
 
 uses
-  System.SysUtils, System.Types, System.Classes, System.Math, Vcl.Graphics,
-  Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls, Data.DB, PointsDataModule;
+  System.SysUtils, System.Types, System.Classes, System.Math, Vcl.Graphics, Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls, Data.DB,
+  PointsDataModule;
 
 type
   TGraphicsForm = class(TForm)

@@ -6,8 +6,8 @@
 interface
 
 uses
-  System.SysUtils, System.Classes, Vcl.Controls, Vcl.Forms, Vcl.Menus, Vcl.Dialogs,
-  PointsDataModule, TableWindow, GraphicsWindow, SqlWindow;
+  System.SysUtils, System.Classes, Vcl.Controls, Vcl.Forms, Vcl.Menus, Vcl.Dialogs, PointsDataModule, TableWindow,
+  GraphicsWindow, SqlWindow;
 
 type
   TDBPointsForm = class(TForm)

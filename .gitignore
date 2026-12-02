@@ -104,3 +104,7 @@ WinARM64EC/
 .agents/
 AGENTS.md
 CLAUDE.md
+
+# LaTeX auxiliary files of the DBPoints documentation
+DBPoints/DOC/LaTeX/build/
+*.synctex.gz

@@ -1,0 +1,17 @@
+% !TEX root = DBPoints_dokumentace.tex
+% Nastavení dokumentu DBPoints
+\documentclass[11pt,a4paper]{article}
+\usepackage[czech]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}             % tabulky s čarami
+\usepackage{tikz}                 % schémata
+\usetikzlibrary{positioning,arrows.meta,babel}   % babel: čeština nerozbije TikZ
+\tikzset{
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=5pt, font=\small},
+  data/.style={box, fill=teal!10, draw=teal!60!black},                % datový modul
+  view/.style={box, fill=gray!10, draw=gray!60, minimum width=3.6cm}, % okna
+  arr/.style={-{Stealth[length=2mm]}, thick}
+}
+\usepackage[hidelinks]{hyperref}  % klikací odkazy v PDF

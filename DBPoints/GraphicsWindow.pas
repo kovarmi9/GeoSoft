@@ -110,7 +110,7 @@ begin
   finally
     PointsDM.DrawTable.Close;
   end;
-  Caption := Format('Grafika – %d bodů v pohledu', [Count]);   // počet do titulku
+  Caption := Format('Grafika – bodů v pohledu: %d', [Count]);   // počet do titulku
 end;
 
 // Kolečko: zoom, místo pod myší zůstane na místě
